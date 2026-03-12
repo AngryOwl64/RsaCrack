@@ -62,40 +62,40 @@ static i64 extended_gcd(i64 a, i64 b, i64& x, i64& y) {
 
 static uint64_t mod_inverse(uint64_t a, uint64_t m)
 {
-	int64_t t = 0;
-	int64_t new_t = 1;
+	int64_t coefficient = 0;
+	int64_t next_coefficient = 1;
 
-	int64_t r = m;
-	int64_t new_r = a;
+	int64_t remainder = m;
+	int64_t next_remainder = a;
 
-	while (new_r != 0)
+	while (next_remainder != 0)
 	{
-		int64_t q = r / new_r;
+		int64_t quotient = remainder / next_remainder;
 
-		int64_t temp_t = t - q * new_t;
-		t = new_t;
-		new_t = temp_t;
+		int64_t updated_coefficient = coefficient - quotient * next_coefficient;
+		coefficient = next_coefficient;
+		next_coefficient = updated_coefficient;
 
-		int64_t temp_r = r - q * new_r;
-		r = new_r;
-		new_r = temp_r;
+		int64_t updated_remainder = remainder - quotient * next_remainder;
+		remainder = next_remainder;
+		next_remainder = updated_remainder;
 	}
 
-	if (r > 1)
-		throw std::runtime_error("kein inverses");
+	if (remainder > 1)
+		throw std::runtime_error("no modular inverse");
 
-	if (t < 0)
-		t += m;
+	if (coefficient < 0)
+		coefficient += m;
 
-	return (uint64_t)t;
+	return (uint64_t)coefficient;
 }
 
 int main() {
 
 	std::cout << "RSA Crack Tool\n";
-	std::cout << "1 = Faktorisiere N\n";
-	std::cout << "2 = Private Key berechnen\n";
-	std::cout << "\nAuswahl: ";
+	std::cout << "1 = Factorize N\n";
+	std::cout << "2 = Compute private key\n";
+	std::cout << "\nSelect mode: ";
 
 	int mode;
 	std::cin >> mode;
@@ -103,14 +103,14 @@ int main() {
 	if (mode == 1) {
 
 		u64 n;
-		std::cout << "N eingeben: ";
+		std::cout << "Enter N: ";
 		std::cin >> n;
 
 		auto factors = factorize(n);
 
 		std::sort(factors.begin(), factors.end());
 
-		std::cout << "Faktoren: ";
+		std::cout << "Factors: ";
 
 		for (size_t i = 0; i < factors.size(); i++) {
 			std::cout << factors[i];
@@ -125,10 +125,10 @@ int main() {
 
 		u64 n, e;
 
-		std::cout << "N eingeben: ";
+		std::cout << "Enter N: ";
 		std::cin >> n;
 
-		std::cout << "e eingeben: ";
+		std::cout << "Enter e: ";
 		std::cin >> e;
 
 		auto factors = factorize(n);
@@ -138,13 +138,13 @@ int main() {
 		u64 phi = phi_from_factors(factors);
 
 		if (gcd_u64(e, phi) != 1) {
-			std::cout << "e und phi nicht teilerfremd\n";
+			std::cout << "e and phi are not coprime\n";
 			return 0;
 		}
 
 		u64 d = mod_inverse(e, phi);
 
-		std::cout << "\nFaktoren: ";
+		std::cout << "\nFactors: ";
 		for (size_t i = 0; i < factors.size(); i++) {
 			std::cout << factors[i];
 			if (i + 1 < factors.size())

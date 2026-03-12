@@ -54,7 +54,7 @@ bool is_prime(u64 n) {
 		++s;
 	}
 
-	// deterministisch für uint64_t
+	// Deterministic for uint64_t.
 	static constexpr u64 bases[] = {
 		2ULL, 325ULL, 9375ULL, 28178ULL,
 		450775ULL, 9780504ULL, 1795265022ULL
